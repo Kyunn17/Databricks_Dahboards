@@ -1,0 +1,1134 @@
+{
+  "datasets": [
+    {
+      "name": "19b6d6e3",
+      "displayName": "gold_visit_bersama",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.poc_talenta.gold_visit_bersama",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "tim_hadir_teks",
+            "expr": "array_join(source.`tim_hadir`, ', ')",
+            "displayName": "Tim Hadir"
+          },
+          {
+            "name": "pegawai_teks",
+            "expr": "array_join(source.`pegawai`, ', ')",
+            "displayName": "Pegawai"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          },
+          {
+            "name": "level_organisasi",
+            "expr": "LEAST(SUM(source.`jumlah_tim`), 3)",
+            "displayName": "Level Organisasi (maks 3)",
+            "comment": "Jumlah organisasi yang visit, dibatasi maksimal 3 (3 = lengkap)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "04bdd717",
+      "displayName": "gold_status_kehadiran",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.poc_talenta.gold_status_kehadiran",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8bde224c",
+      "displayName": "gold_rekap_status_harian",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.poc_talenta.gold_rekap_status_harian",
+        "dimensions": [
+          {
+            "expr": "source.* EXCEPT (count)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          },
+          {
+            "name": "jumlah",
+            "expr": "SUM(source.`count`)",
+            "displayName": "Jumlah"
+          }
+        ]
+      }
+    },
+    {
+      "name": "5201fe60",
+      "displayName": "gold_kontrak_berakhir",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.poc_talenta.gold_kontrak_berakhir",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "86319af5",
+      "displayName": "HR Attendance Overview (POC, dummy data)",
+      "layout": [
+        {
+          "widget": {
+            "name": "s1_heading",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Visit Product, Sales, Technical di lokasi yang sama dalam 1 hari"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "s1_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "19b6d6e3",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`visit_lengkap` = true"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Jumlah Visit Lengkap"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s1_filter_visit",
+            "queries": [
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d4367f041f70bcd20b549f39ac3b_visit_lengkap",
+                "query": {
+                  "datasetName": "19b6d6e3",
+                  "fields": [
+                    {
+                      "name": "visit_lengkap",
+                      "expression": "`visit_lengkap`"
+                    },
+                    {
+                      "name": "visit_lengkap_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Visit Lengkap"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "visit_lengkap",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d4367f041f70bcd20b549f39ac3b_visit_lengkap"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s1_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "19b6d6e3",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "lat_r",
+                      "expression": "`lat_r`"
+                    },
+                    {
+                      "name": "lon_r",
+                      "expression": "`lon_r`"
+                    },
+                    {
+                      "name": "jumlah_tim",
+                      "expression": "`jumlah_tim`"
+                    },
+                    {
+                      "name": "tim_hadir_teks",
+                      "expression": "`tim_hadir_teks`"
+                    },
+                    {
+                      "name": "pegawai_teks",
+                      "expression": "`pegawai_teks`"
+                    },
+                    {
+                      "name": "visit_lengkap",
+                      "expression": "`visit_lengkap`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`date`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Detail Visit Harian"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "date"
+                  },
+                  {
+                    "fieldName": "lat_r"
+                  },
+                  {
+                    "fieldName": "lon_r"
+                  },
+                  {
+                    "fieldName": "jumlah_tim"
+                  },
+                  {
+                    "fieldName": "tim_hadir_teks",
+                    "displayName": "Tim Hadir"
+                  },
+                  {
+                    "fieldName": "pegawai_teks",
+                    "displayName": "Pegawai"
+                  },
+                  {
+                    "fieldName": "visit_lengkap"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 0
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_heading",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Pegawai tidak absen, sakit, dan cuti"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "s1_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "19b6d6e3",
+                  "fields": [
+                    {
+                      "name": "visit_lengkap",
+                      "expression": "`visit_lengkap`"
+                    },
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "measure(level_organisasi)",
+                      "expression": "MEASURE(`level_organisasi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Organisasi Visit per Tanggal (Level 1-3)"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "date",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(level_organisasi)",
+                  "displayName": "Jumlah Organisasi (maks 3)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "visit_lengkap",
+                  "displayName": "Visit Lengkap",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_counter_tidak_absen",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`status` IN ('Tidak Absen')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Jumlah Tidak Absen"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_counter_sakit",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`status` IN ('Sakit')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Jumlah Sakit"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 15,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_counter_cuti",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`status` IN ('Cuti')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Jumlah Cuti"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 15,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_filter_tanggal",
+            "queries": [
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d436885d1533831f308c3aeae822_date",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d43688a4146290b37b1e036b3dc7_date",
+                "query": {
+                  "datasetName": "8bde224c",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Rentang Tanggal"
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "date",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d436885d1533831f308c3aeae822_date"
+                  },
+                  {
+                    "fieldName": "date",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d43688a4146290b37b1e036b3dc7_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_filter_status",
+            "queries": [
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d436885d1533831f308c3aeae822_status",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "status_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d43688a4146290b37b1e036b3dc7_status",
+                "query": {
+                  "datasetName": "8bde224c",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "status_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Status"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "status",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d436885d1533831f308c3aeae822_status"
+                  },
+                  {
+                    "fieldName": "status",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d43688a4146290b37b1e036b3dc7_status"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 17,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_filter_organisasi",
+            "queries": [
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d436885d1533831f308c3aeae822_organization_name",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "organization_name",
+                      "expression": "`organization_name`"
+                    },
+                    {
+                      "name": "organization_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d43688a4146290b37b1e036b3dc7_organization_name",
+                "query": {
+                  "datasetName": "8bde224c",
+                  "fields": [
+                    {
+                      "name": "organization_name",
+                      "expression": "`organization_name`"
+                    },
+                    {
+                      "name": "organization_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Organisasi"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "organization_name",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d436885d1533831f308c3aeae822_organization_name"
+                  },
+                  {
+                    "fieldName": "organization_name",
+                    "queryName": "dashboards/01f1d4366aec113487b6d8b65ef85e61/datasets/01f1d43688a4146290b37b1e036b3dc7_organization_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 17,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04bdd717",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    },
+                    {
+                      "name": "organization_name",
+                      "expression": "`organization_name`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "timeoff_name",
+                      "expression": "`timeoff_name`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`status` IN ('Tidak Absen', 'Sakit', 'Cuti')"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`date`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Detail Status Pegawai"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "date"
+                  },
+                  {
+                    "fieldName": "full_name"
+                  },
+                  {
+                    "fieldName": "organization_name"
+                  },
+                  {
+                    "fieldName": "status"
+                  },
+                  {
+                    "fieldName": "timeoff_name"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 0
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 24,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "s3_heading",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Karyawan yang kontraknya berakhir bulan ini"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 30,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "s3_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5201fe60",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Jumlah Karyawan Kontrak Berakhir"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 31,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "s3_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5201fe60",
+                  "fields": [
+                    {
+                      "name": "organization_name",
+                      "expression": "`organization_name`"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Jumlah Karyawan per Organisasi"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "organization_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(count)",
+                  "displayName": "Jumlah Karyawan",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 33,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "s3_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5201fe60",
+                  "fields": [
+                    {
+                      "name": "employee_id",
+                      "expression": "`employee_id`"
+                    },
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    },
+                    {
+                      "name": "organization_name",
+                      "expression": "`organization_name`"
+                    },
+                    {
+                      "name": "employment_status",
+                      "expression": "`employment_status`"
+                    },
+                    {
+                      "name": "end_date",
+                      "expression": "`end_date`"
+                    },
+                    {
+                      "name": "sisa_hari",
+                      "expression": "`sisa_hari`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`end_date`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Daftar Karyawan Kontrak Berakhir"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "employee_id"
+                  },
+                  {
+                    "fieldName": "full_name"
+                  },
+                  {
+                    "fieldName": "organization_name"
+                  },
+                  {
+                    "fieldName": "employment_status"
+                  },
+                  {
+                    "fieldName": "end_date"
+                  },
+                  {
+                    "fieldName": "sisa_hari"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 4
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 38,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "s2_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8bde224c",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "measure(jumlah)",
+                      "expression": "MEASURE(`jumlah`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Rekap Status Harian",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "date",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(jumlah)",
+                  "displayName": "Jumlah",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
