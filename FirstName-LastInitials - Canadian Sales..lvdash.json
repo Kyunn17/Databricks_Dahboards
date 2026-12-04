@@ -221,9 +221,12 @@
                     "type": "number-plain",
                     "abbreviation": "none",
                     "decimalPlaces": {
-                      "type": "max",
-                      "places": 2
-                    }
+                      "type": "all"
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    },
+                    "negativeSign": "standard"
                   }
                 }
               },
