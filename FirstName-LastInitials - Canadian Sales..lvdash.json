@@ -1,0 +1,523 @@
+{
+  "datasets": [
+    {
+      "name": "590e534c",
+      "displayName": "opportunities",
+      "queryLines": [
+        "SELECT * FROM ca_opportunities"
+      ],
+      "columns": [
+        {
+          "displayName": "deal_size",
+          "description": "Buckets the deal opportunity into Small, Medium, and Large",
+          "expression": "CASE\r\n  WHEN amount < 500  THEN 'Small'\r\n  WHEN amount < 5000 THEN 'Medium'\r\n  ELSE 'Large'\r\nEND"
+        }
+      ],
+      "catalog": "learn_ai_bi_analysts_arulxxds",
+      "schema": "aibi_dashboards"
+    },
+    {
+      "name": "c03d2d67",
+      "displayName": "FullOrdersData",
+      "queryLines": [
+        "SELECT\r\n",
+        "  c.customername,\r\n",
+        "  c.province,\r\n",
+        "  o.orderdate,\r\n",
+        "  YEAR(o.orderdate) AS year,\r\n",
+        "  p.productname,\r\n",
+        "  o.orderamt,\r\n",
+        "  o.quantity,\r\n",
+        "  o.salesrep\r\n",
+        "FROM ca_orders AS o\r\n",
+        "  INNER JOIN ca_customers AS c\r\n",
+        "  ON o.customerid = c.customerid\r\n",
+        "  INNER JOIN ca_products AS p\r\n",
+        "  ON o.productid = p.productid;"
+      ],
+      "catalog": "learn_ai_bi_analysts_arulxxds",
+      "schema": "aibi_dashboards"
+    },
+    {
+      "name": "a9a36460",
+      "displayName": "SalesTarget",
+      "queryLines": [
+        "SELECT\r\n",
+        "  t.target_set_date,\r\n",
+        "  t.target_year,\r\n",
+        "  t.sales_target,\r\n",
+        "  ROUND(SUM(o.orderamt), 2)                                       AS actual_sales,\r\n",
+        "  ROUND(SUM(o.orderamt) - t.sales_target, 2)                      AS variance,\r\n",
+        "  ROUND((SUM(o.orderamt) - t.sales_target) / t.sales_target * 100, 2) AS variance_pct,\r\n",
+        "  CASE\r\n",
+        " WHEN SUM(o.orderamt) >= t.sales_target THEN 'HIT'\r\n",
+        " ELSE 'MISS'\r\n",
+        "  END                                                             AS status,\r\n",
+        "  t.notes\r\n",
+        "FROM ca_sales_targets AS t\r\n",
+        "  INNER JOIN ca_orders AS o\r\n",
+        "  ON YEAR(o.orderdate) = t.target_year\r\n",
+        "GROUP BY t.target_set_date, t.target_year, t.sales_target, t.notes\r\n",
+        "ORDER BY t.target_year DESC;"
+      ],
+      "catalog": "learn_ai_bi_analysts_arulxxds",
+      "schema": "aibi_dashboards"
+    }
+  ],
+  "pages": [
+    {
+      "name": "7625963f",
+      "displayName": "Canada Sales Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "5c8c2d1e",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Canada Sales\n",
+                    "\n",
+                    "This dashboard helps you support and evaluate our Canada sales operation"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "current-total-sales-by-sales-target",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a9a36460",
+                  "fields": [
+                    {
+                      "name": "sales_target",
+                      "expression": "`sales_target`"
+                    },
+                    {
+                      "name": "actual_sales",
+                      "expression": "`actual_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": {
+                  "value": "- `Current Total Sales by Sales Target`.",
+                  "fields": []
+                },
+                "description": {
+                  "value": "Defaults to the latest year. Updates when a year filter is applied",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "actual_sales",
+                  "rowNumber": 1,
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operator": ">="
+                        },
+                        "foreground": "#00A972",
+                        "fontWeight": 400,
+                        "fontStyle": "normal"
+                      },
+                      {
+                        "condition": {
+                          "operator": "<"
+                        },
+                        "foreground": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        }
+                      }
+                    ]
+                  }
+                },
+                "target": {
+                  "fieldName": "sales_target",
+                  "rowNumber": 1,
+                  "change": {
+                    "type": "numeric"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "total-orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c03d2d67",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Total Orders**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(*)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "total-units-sold",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c03d2d67",
+                  "fields": [
+                    {
+                      "name": "sum(quantity)",
+                      "expression": "SUM(`quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Total Units Sold**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "order-sales-year-sales-target",
+            "queries": [
+              {
+                "name": "combo_primary_1",
+                "query": {
+                  "datasetName": "a9a36460",
+                  "fields": [
+                    {
+                      "name": "yearly(target_set_date)",
+                      "expression": "DATE_TRUNC(\"YEAR\", `target_set_date`)"
+                    },
+                    {
+                      "name": "sum(actual_sales)",
+                      "expression": "SUM(`actual_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "combo_primary_2",
+                "query": {
+                  "datasetName": "a9a36460",
+                  "fields": [
+                    {
+                      "name": "yearly(target_set_date)",
+                      "expression": "DATE_TRUNC(\"YEAR\", `target_set_date`)"
+                    },
+                    {
+                      "name": "sum(sales_target)",
+                      "expression": "SUM(`sales_target`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Order Sales by Year and Sales Target",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "combo",
+              "encodings": {
+                "x": {
+                  "fieldName": "yearly(target_set_date)",
+                  "axis": {
+                    "hideGrid": true
+                  },
+                  "displayName": "Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "layers": [
+                    {
+                      "visual": "bar",
+                      "encodings": {
+                        "value": {
+                          "fields": [
+                            {
+                              "fieldName": "sum(actual_sales)"
+                            }
+                          ]
+                        }
+                      },
+                      "queryName": "combo_primary_1"
+                    },
+                    {
+                      "visual": "line",
+                      "encodings": {
+                        "value": {
+                          "fields": [
+                            {
+                              "fieldName": "sum(sales_target)"
+                            }
+                          ]
+                        }
+                      },
+                      "queryName": "combo_primary_2"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "axis": {
+                    "hideTitle": true,
+                    "hideGrid": true
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "5729c8b6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c03d2d67",
+                  "fields": [
+                    {
+                      "name": "productname",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    },
+                    {
+                      "name": "monthly(orderdate)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `orderdate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Sales by Month and Product"
+              },
+              "version": 3,
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(orderdate)",
+                  "axis": {
+                    "hideGrid": true
+                  },
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(orderamt)",
+                  "axis": {
+                    "hideGrid": true,
+                    "hideTitle": true
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Total Sales",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "productname",
+                  "legend": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "sum(orderamt)",
+                    "format": {
+                      "abbreviation": "compact",
+                      "currencyCode": "CAD",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-currency"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 8,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
